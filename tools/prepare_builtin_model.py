@@ -4,7 +4,7 @@
 #
 # Puts the built-in models for one platform into an app's model folder:
 #   python3 tools/prepare_builtin_model.py android phaistos_android_project/app/src/main/assets/models
-#   python3 tools/prepare_builtin_model.py ios     phaistos_ios_project/Ingenium/Models
+#   python3 tools/prepare_builtin_model.py ios     phaistos_ios_project/Phaistos/Models
 #
 # Each model is downloaded from Hugging Face once (kept in a cache folder, by
 # default ~/.cache/ingenium-models) and is refused unless its SHA-256 matches

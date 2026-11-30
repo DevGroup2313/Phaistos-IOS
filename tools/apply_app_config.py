@@ -42,7 +42,7 @@ def main():
                 sys.exit("project.yml: expected one %s line, found %d" % (key, n))
     open(yml, "w", encoding="utf-8").write(text)
 
-    plist = os.path.join(ROOT, "phaistos_ios_project", "Ingenium", "Info.plist")
+    plist = os.path.join(ROOT, "phaistos_ios_project", "Phaistos", "Info.plist")
     text = open(plist, encoding="utf-8").read()
     text, n = re.subn(r"(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)",
                       lambda m: m.group(1) + escape(name) + m.group(2), text)
