@@ -1,0 +1,5 @@
+{
+  "_about": "The models each installed app carries inside it: Velox (fast) and Scriba (it thinks) of Ingenium's lineup, listed in phaistos.html (ING_LINEUP), which also installs the others in the app. The cloud build downloads each from Hugging Face and refuses it unless its SHA-256 matches; tools/check_lineup.py checks this file against the page. Change a model here and the next build carries it; set a platform to null to build that app without built-in models. One file on a GitHub release may be at most 2 GB, so the models of one app must stay well under that together.",
+  "android": null,
+  "ios": null
+}
