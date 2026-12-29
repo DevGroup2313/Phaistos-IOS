@@ -1,5 +1,20 @@
 # Phaistos for iPhone and iPad
 
+<!-- download:begin -->
+## Download Phaistos
+
+Each device's newest build is on its repository's Releases page, named "Phaistos <build> for <device> (<day>)" and marked the latest. The links below always give that newest build. Every file of this device's newest build is on [the Releases page](https://github.com/DevGroup2313/Phaistos-IOS/releases/latest).
+
+| Your device | Download | How to install |
+| --- | --- | --- |
+| **Mac** | [Phaistos-Mac-Apple-Silicon.zip](https://github.com/DevGroup2313/Phaistos-Mac/releases/download/latest/Phaistos-Mac-Apple-Silicon.zip) (Apple silicon)<br>[Phaistos-Mac-Intel.zip](https://github.com/DevGroup2313/Phaistos-Mac/releases/download/latest/Phaistos-Mac-Intel.zip) (Intel) | Unzip it and drag the app to Applications. The first time, right-click it and choose Open (on macOS 15 and later: System Settings, Privacy and Security, Open Anyway). |
+| **Windows** | [Phaistos-Setup.exe](https://github.com/DevGroup2313/Phaistos-Windows/releases/download/latest/Phaistos-Setup.exe) | Double-click it. If SmartScreen warns, choose More info, then Run anyway. It needs no administrator password. |
+| **iPhone and iPad** | [Phaistos-iPhone-iPad-unsigned.ipa](https://github.com/DevGroup2313/Phaistos-IOS/releases/download/latest/Phaistos-iPhone-iPad-unsigned.ipa) | On a computer (Windows or Mac), open Sideloadly, connect the iPhone or iPad with its cable, drag the file into Sideloadly, type your Apple ID and press Start. With a free Apple ID it must be installed again this way every 7 days; your work stays. |
+| **Fire tablet and Android** | [Phaistos-Android-Fire.apk](https://github.com/DevGroup2313/Phaistos-Fire-Tab/releases/download/latest/Phaistos-Android-Fire.apk) | Open it on the tablet and tap Install (allow apps from unknown sources once). A new build installs over the old one and keeps your work. |
+
+<!-- download:end -->
+
+
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED: see LICENCE.txt.
 
 These files build **Phaistos** (app id `com.yannieforest.phaistos`) for iPhone and iPad. On GitHub, `.github/workflows/build-ios.yml` builds it whenever the page or the project changes, tests it in the iPhone simulator, and puts `Phaistos-iPhone-iPad-unsigned.ipa` on the Releases page. Apple requires every app to be signed before it installs: sign it with your own Apple ID (Sideloadly, AltStore or Xcode) and install it.
