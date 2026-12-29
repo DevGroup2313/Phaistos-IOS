@@ -18,7 +18,10 @@ APP="${APP_NAME:-Phaistos}"
 _VF="${INGENIUM_VERSION:-${INGENIUM_BUILD:-${LARES_BUILD:-}}}"
 _V=""; [ -z "$_VF" ] || _V=" $(printf '%s' "$_VF" | cut -d. -f1-2)"
 _DAY="$(( 10#$(date -u +%d) )) $(LC_ALL=C date -u +%B) $(date -u +%Y)"
-TITLE="$APP$_V (latest build, $_DAY)"
+# 29 December 2026: the device is named too, as on the Mac and Windows pages (her rule of that day: "<App> <version or build> for
+# <device> (<date>)"); INGENIUM_PLATFORM is set by this repository's one workflow (Fire and Android, or iPhone and iPad).
+_FOR=""; [ -z "${INGENIUM_PLATFORM:-}" ] || _FOR=" for $INGENIUM_PLATFORM"
+TITLE="$APP$_V$_FOR (latest build, $_DAY)"
 NOTES_FILE="$RUNNER_TEMP/notes.md"
 
 # move the tag to this build, then make sure the release exists
