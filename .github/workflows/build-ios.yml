@@ -24,6 +24,8 @@ on:
       - 'tools/app_page.py'
       - 'tools/carried.py'
       - 'tools/selftest/**'
+      - 'tools/make_full.py'
+      - '.github/workflows/build-ios.yml'
   workflow_dispatch:
     inputs:
       screens:
@@ -159,9 +161,10 @@ jobs:
           restore() { rm -f "$P/Phaistos"/carried-*.txt; cp "$H/page"/* "$P/Phaistos/"; }
           trap restore EXIT
           echo "### Phaistos Full for iPhone and iPad" >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/make_full.py phaistos.html "$RUNNER_TEMP/phaistos_full.html" | tee -a "$GITHUB_STEP_SUMMARY"
+          # beside phaistos.html, where its carried files are: tools/app_page.py makes the page whole from them (made here, never committed)
+          python3 tools/make_full.py phaistos.html phaistos_full.html | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f "$P/Phaistos"/carried-*.txt
-          python3 tools/app_page.py "$RUNNER_TEMP/phaistos_full.html" "$P/Phaistos/phaistos.html" --build "$INGENIUM_BUILD"
+          python3 tools/app_page.py phaistos_full.html "$P/Phaistos/phaistos.html" --build "$INGENIUM_BUILD"
           if ! ( cd "$P" && xcodebuild -project Phaistos.xcodeproj -scheme Phaistos -configuration Release \
                    -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build-full \
                    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build -quiet ) > "$RUNNER_TEMP/ed-full.log" 2>&1; then
