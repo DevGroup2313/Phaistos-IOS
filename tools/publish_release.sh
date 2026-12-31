@@ -74,6 +74,12 @@ ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null 
   while IFS= read -r n; do
     [ -n "$n" ] || continue
     case "$n" in
+      # 4.13: Phaistos Full, first, so the rows below never take its files for the Master edition's
+      *-Full-Mac-Intel.zip) echo "| $n | **Phaistos Full** for Intel Macs$(size_note "$n"): the same Phaistos without the Author Studio and Selling these pages, for the people you give it to. It is Phaistos itself (the same name and data), so on a Mac that has the Master edition it takes its place. | As for the Intel Mac. |" ;;
+      *-Full-Mac-Apple-Silicon.zip) echo "| $n | **Phaistos Full** for Macs with Apple silicon$(size_note "$n"): the same Phaistos without the Author Studio and Selling these pages, for the people you give it to. It takes the Master edition's place on a Mac that has it. | As for the Intel Mac. |" ;;
+      *-Full-Setup.exe) echo "| $n | **Phaistos Full** for Windows 10 and 11: the same Phaistos without the Author Studio and Selling these pages, for the people you give it to. It installs as Phaistos (the same name and data), so on a PC that has the Master edition it takes its place. | Double-click it, as for ${APP}-Setup.exe. |" ;;
+      *-Full-Android-Fire.apk) echo "| $n | **Phaistos Full** for Fire tablets and Android: the same Phaistos without the Author Studio and Selling these pages, for the people you give it to. It installs over the Master edition (the same app and key). | As for ${APP}-Android-Fire.apk. |" ;;
+      *-Full-iPhone-iPad-unsigned.ipa) echo "| $n | **Phaistos Full** for iPhone and iPad, unsigned: the same Phaistos without the Author Studio and Selling these pages, for the people you give it to. | As for ${APP}-iPhone-iPad-unsigned.ipa. |" ;;
       *-Android-Fire-no-model.apk) echo "| $n | The same Android app without the built-in model | Optional. Install it over the full app to free the built-in model's space; the models you added stay. |" ;;
       *-Android-Fire.apk) echo "| **$n** | Fire tablets and Android phones and tablets | Open it on the tablet and tap Install (allow \"Apps from Unknown Sources\" once). |" ;;
       *-iPhone-iPad-no-model-unsigned.ipa) echo "| $n | The same iPhone and iPad app without the built-in model | Optional. Install it with the same tool and Apple ID, over the full app. |" ;;

@@ -143,6 +143,52 @@ jobs:
           fi
           ls -la ./*.ipa
 
+      # 4.13 (31 December 2026): Phaistos Full for iPhone and iPad, made beside the Master edition with every build. Her words (30 December
+      # 2026): "Phaistos's Full and Master editions built and downloadable". Phaistos Full is the same page without the Author Studio and
+      # Selling these pages, made from this repository's own phaistos.html by tools/make_full.py; it is Phaistos itself (the same name and
+      # id). It is built in a folder of its own, and the Master edition's page is put back after it, whatever happens. If it cannot be
+      # made, that is said, and the Master edition is published all the same.
+      - name: Build Phaistos Full for iPhone and iPad (unsigned)
+        id: full
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          P=phaistos_ios_project
+          H="$RUNNER_TEMP/ed-hold"; rm -rf "$H"; mkdir -p "$H/page"
+          for f in "$P/Phaistos/phaistos.html" "$P/Phaistos"/carried-*.txt; do if [ -f "$f" ]; then cp "$f" "$H/page/"; fi; done
+          restore() { rm -f "$P/Phaistos"/carried-*.txt; cp "$H/page"/* "$P/Phaistos/"; }
+          trap restore EXIT
+          echo "### Phaistos Full for iPhone and iPad" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/make_full.py phaistos.html "$RUNNER_TEMP/phaistos_full.html" | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f "$P/Phaistos"/carried-*.txt
+          python3 tools/app_page.py "$RUNNER_TEMP/phaistos_full.html" "$P/Phaistos/phaistos.html" --build "$INGENIUM_BUILD"
+          if ! ( cd "$P" && xcodebuild -project Phaistos.xcodeproj -scheme Phaistos -configuration Release \
+                   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build-full \
+                   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build -quiet ) > "$RUNNER_TEMP/ed-full.log" 2>&1; then
+            tail -60 "$RUNNER_TEMP/ed-full.log"; echo "::error::Phaistos Full could not be built"; exit 1
+          fi
+          A="$P/build-full/Build/Products/Release-iphoneos/Phaistos.app"
+          M="$P/build/Build/Products/Release-iphoneos/Phaistos.app"
+          WANT_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$M/Info.plist")"
+          GOT_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$A/Info.plist")"
+          [ "$GOT_ID" = "$WANT_ID" ] || { echo "::error::Phaistos Full has the id $GOT_ID, not the Master edition's $WANT_ID"; exit 1; }
+          IN_APP="$(find "$A" -maxdepth 2 -name phaistos.html | head -1)"
+          [ -n "$IN_APP" ] && cmp -s "$IN_APP" "$P/Phaistos/phaistos.html" || { echo "::error::Phaistos Full does not carry its own page"; exit 1; }
+          grep -q 'window.PHX_EDITION="full"' "$IN_APP" || { echo "::error::Phaistos Full's page does not say it is the Full edition"; exit 1; }
+          W="$RUNNER_TEMP/ed-pay-full"; rm -rf "$W"; mkdir -p "$W/Payload"
+          cp -R "$A" "$W/Payload/"
+          ( cd "$W" && zip -qry -9 "$RUNNER_TEMP/Phaistos-Full-iPhone-iPad-unsigned.ipa" Payload -x 'Payload/Phaistos.app/Models/*' )
+          rm -rf "$W" "$P/build-full"
+          F="$RUNNER_TEMP/Phaistos-Full-iPhone-iPad-unsigned.ipa"
+          SHA="$(shasum -a 256 "$P/Phaistos/phaistos.html" | cut -d' ' -f1)"
+          echo "* Phaistos-Full-iPhone-iPad-unsigned.ipa: $(( ($(stat -f%z "$F") + 524288) / 1048576 )) MB; id $GOT_ID (Phaistos itself); its page's fingerprint (SHA-256) $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: When Phaistos Full could not be built, say so
+        if: steps.full.outcome == 'failure'
+        run: |
+          echo "::warning::Phaistos Full could not be built: the Master edition is published"
+          echo "* **Phaistos Full could not be built this time** (see the step above); the Master edition is published." >> "$GITHUB_STEP_SUMMARY"
+
       # 29 December 2026, the owner's standing rule: every app downloads the same way, so each build's page keeps the app under Artifacts
       - name: Keep the app with this build (under Artifacts on this page, as the owner's other apps keep theirs)
         continue-on-error: true
@@ -150,6 +196,16 @@ jobs:
         with:
           name: phaistos-iphone-ipad
           path: phaistos_ios_project/${{ env.APP_FILE }}-iPhone-iPad-unsigned.ipa
+          if-no-files-found: warn
+          compression-level: 0
+
+      - name: Keep Phaistos Full with this build (under Artifacts)
+        if: steps.full.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: phaistos-full-iphone-ipad
+          path: ${{ runner.temp }}/Phaistos-Full-iPhone-iPad-unsigned.ipa
           if-no-files-found: warn
           compression-level: 0
 
@@ -161,6 +217,8 @@ jobs:
           if [ -f "phaistos_ios_project/${APP_FILE}-iPhone-iPad-no-model-unsigned.ipa" ]; then
             set -- "$@" "phaistos_ios_project/${APP_FILE}-iPhone-iPad-no-model-unsigned.ipa" "${APP_FILE}-iPhone-iPad-no-model-unsigned.ipa"
           fi
+          # 4.13: Phaistos Full, beside the Master edition (made above)
+          if [ -f "$RUNNER_TEMP/Phaistos-Full-iPhone-iPad-unsigned.ipa" ]; then set -- "$@" "$RUNNER_TEMP/Phaistos-Full-iPhone-iPad-unsigned.ipa" "Phaistos-Full-iPhone-iPad-unsigned.ipa"; fi
           bash tools/publish_release.sh "$@"
 
       - name: Say where to download it
@@ -168,3 +226,4 @@ jobs:
         run: |
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "**Download:** [the Releases page](https://github.com/${GITHUB_REPOSITORY}/releases/latest) · or **phaistos-iphone-ipad** under Artifacts on this page" >> "$GITHUB_STEP_SUMMARY"
+          echo "Phaistos Full: **Phaistos-Full-iPhone-iPad-unsigned.ipa** on [the Releases page](https://github.com/${GITHUB_REPOSITORY}/releases/latest) · or **phaistos-full-iphone-ipad** under Artifacts on this page" >> "$GITHUB_STEP_SUMMARY"
