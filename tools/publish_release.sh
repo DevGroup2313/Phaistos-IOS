@@ -39,7 +39,8 @@ echo "### Published to Releases" >> "$GITHUB_STEP_SUMMARY"
 THIS_RUN=""
 while [ $# -gt 0 ]; do
   FILE="$1"; NAME="$2"; shift 2
-  cp "$FILE" "$RUNNER_TEMP/$NAME"
+  # 4.13: a file made in the temporary folder under its own name is already in place (cp refuses to copy a file onto itself)
+  if [ ! "$FILE" -ef "$RUNNER_TEMP/$NAME" ]; then cp "$FILE" "$RUNNER_TEMP/$NAME"; fi
   ok=0
   for i in 1 2 3 4; do
     if gh release upload "$TAG" "$RUNNER_TEMP/$NAME" --clobber; then ok=1; break; fi

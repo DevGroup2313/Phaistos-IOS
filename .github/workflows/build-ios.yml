@@ -25,6 +25,7 @@ on:
       - 'tools/carried.py'
       - 'tools/selftest/**'
       - 'tools/make_full.py'
+      - 'tools/publish_release.sh'
       - '.github/workflows/build-ios.yml'
   workflow_dispatch:
     inputs:
